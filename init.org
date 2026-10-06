@@ -157,15 +157,24 @@ Emacs 側と formatter 側で幅が食い違うと、保存時に 4 に戻され
       (indent-line-to (max 0 (+ (current-indentation) amount)))
       (forward-char offset))))
 
+(defun my-indent-step ()
+  "Return the width of one indentation step in the current buffer.
+python.el forces `tab-width' to 8 in Python buffers, so use
+`python-indent-offset' there."
+  (if (and (derived-mode-p 'python-base-mode)
+           (boundp 'python-indent-offset))
+      python-indent-offset
+    tab-width))
+
 (defun my-indent-line-forward ()
-  "Indent by exactly one `tab-width' step."
+  "Indent by exactly one `my-indent-step'."
   (interactive)
-  (my-indent-shift tab-width))
+  (my-indent-shift (my-indent-step)))
 
 (defun my-indent-line-backward ()
-  "Outdent by exactly one `tab-width' step."
+  "Outdent by exactly one `my-indent-step'."
   (interactive)
-  (my-indent-shift (- tab-width)))
+  (my-indent-shift (- (my-indent-step))))
 
 (keymap-global-set "TAB" #'my-indent-line-forward)
 (keymap-global-set "<tab>" #'my-indent-line-forward)
@@ -204,6 +213,7 @@ Emacs 側と formatter 側で幅が食い違うと、保存時に 4 に戻され
 - M-c :: モード別の個人バインド (=:mode-bind= で登録)
 - M-キー :: C-キーの拡張 (C-s の検索に対する M-s、C-g の移動に対する M-g など)
 - C-n/p/f/b :: 通常の移動、M-f/b :: 単語移動 (M-n/M-p は未使用)
+- M-o :: window をラベルで即ジャンプ (C-x o の拡張。詳細は window hydra の節)
 #+begin_src emacs-lisp
 ;; M-c は capitalize-word だったが、モード別 prefix に明け渡す。
 (keymap-global-unset "M-c")
@@ -592,8 +602,19 @@ Emacs 側と formatter 側で幅が食い違うと、保存時に 4 に戻され
 ** window hydra
 Window 操作は一時的な Hydra にまとめる。
 hjkl はフォーカス移動、HJKL は window 自体の移動として大小文字を対応させる。
+
+使い分け:
+- 1回だけ移動したい :: =M-o= (ace-window)。1打鍵で目的の window に飛ぶ
+- 連続で動かす・入れ替える・分割/削除する :: =C-c w= の Hydra
+Hydra は head 以外のキーを押すとそのキーを実行して自動的に閉じるので、
+=q= で閉じなくてよい。
 #+begin_src emacs-lisp
-(setup (:package ace-window))
+(setup (:package ace-window)
+  ;; M-o: window が2つなら即切替、3つ以上ならラベル (ホームロー) を1打鍵で選ぶ。
+  ;; ラベル選択中は x (削除) / m (入替) なども使える。? でヘルプ。
+  (:opt aw-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l)
+        aw-scope 'frame)
+  (:global-bind "M-o" ace-window))
 
 (setup (:package hydra)
   (:require hydra)
@@ -657,8 +678,10 @@ ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操�
 ** treemacs
 #+begin_src emacs-lisp
 (setup (:package treemacs)
+  ;; C-c t :: 開閉のトグル (閉じる用)
+  ;; C-<tab> :: 開く / フォーカスを移す / すでに treemacs なら直前の window に戻る
   (:global-bind "C-c t" treemacs
-                "C-<tab>" treemacs)
+                "C-<tab>" treemacs-select-window)
   (:bind [mouse-1] treemacs-single-click-expand-action)
   ;; yazi風のbindにする
   (:bind "r" treemacs-rename-file
@@ -667,6 +690,8 @@ ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操�
          "a f" treemacs-create-file
          "a d" treemacs-create-dir)
   (:option treemacs-text-scale -1)
+  ;; treemacs 内で C-<tab> を押したら、直前に使っていた window に戻る (既定値)。
+  (:option treemacs-select-when-already-in-treemacs 'move-back)
   (:option
    treemacs-last-error-persist-file (expand-file-name "~/emacs-twist/treemacs/persist-last-error.org")
    treemacs-persist-file (expand-file-name "~/emacs-twist/treemacs/persist.org"))
@@ -758,7 +783,8 @@ ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操�
        '("s" . meow-kill)
        '("t" . meow-till)
        '("u" . meow-undo)
-       '("v" . meow-visit)
+       '("v" . my-meow-select-enter)
+       '("V" . meow-visit)
        '("w" . meow-next-symbol)
        '("x" . meow-line)
        '("y" . meow-save)
@@ -775,10 +801,113 @@ ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操�
                      (conf-mode . insert)
                      (authinfo-mode . normal)
                      (dired-mode . motion)))
-      (setf (alist-get (car entry) meow-mode-state-list) (cdr entry))))
+      (setf (alist-get (car entry) meow-mode-state-list) (cdr entry)))))
+#+end_src
 
-  ;; ESC で NORMAL、NORMAL の i/a/o などで INSERT に戻る。
-  (meow-global-mode 1))
+** meow: 選択モード (Helix 風)
+NORMAL で =v= を押すと SELECT 状態に入り、移動キーが選択範囲を伸ばす。
+- h/j/k/l :: 1文字・1行ずつ伸ばす (meow の =*-expand=)
+- w/e/b :: シンボル/単語単位で伸ばす
+- x :: 行選択、続けて押すと1行ずつ伸ばす
+- f/t :: 指定文字まで伸ばす
+- d/s/y/c :: 選択範囲を削除/kill/コピー/変更して NORMAL (c は INSERT) に戻る
+- =<escape>= / =v= :: NORMAL に戻る (選択は残る。もう一度 ESC で解除)
+元の =v= (meow-visit) は =V= に移した。
+
+=meow-define-state= はマクロなので、ネイティブコンパイル時にも展開できるよう
+=eval-and-compile= で meow を先に読み込む。
+#+begin_src emacs-lisp
+(eval-and-compile (require 'meow))
+
+(defvar meow-select-state-keymap (make-sparse-keymap)
+  "Keymap for the Helix-like select state.")
+;; NORMAL のキーを引き継ぎ、移動・操作系だけ上書きする。
+(set-keymap-parent meow-select-state-keymap meow-normal-state-keymap)
+
+(meow-define-state select
+  "Helix-like select state: motions extend the selection."
+  :lighter " [S]"
+  :keymap meow-select-state-keymap
+  :face meow-motion-cursor)
+
+(defun my-meow-select-enter ()
+  "Enter the select state. An existing selection is kept as the anchor."
+  (interactive)
+  (meow--switch-state 'select))
+
+(defun my-meow-select-exit ()
+  "Leave the select state. The selection stays active."
+  (interactive)
+  (meow--switch-state 'normal))
+
+(defmacro my-meow-select-motion (name command)
+  "Define NAME: start a selection at point if needed, then run COMMAND."
+  `(defun ,name ()
+     ,(format "Extend the selection with `%s'." command)
+     (interactive)
+     (unless (region-active-p) (set-mark (point)))
+     (call-interactively #',command)))
+
+(defmacro my-meow-select-action (name command)
+  "Define NAME: run COMMAND on the selection, then return to NORMAL."
+  `(defun ,name ()
+     ,(format "Run `%s' on the selection, then leave the select state." command)
+     (interactive)
+     (call-interactively #',command)
+     (when (eq meow--current-state 'select)
+       (meow--switch-state 'normal))))
+
+(my-meow-select-motion my-meow-select-forward-word forward-word)
+(my-meow-select-motion my-meow-select-backward-word backward-word)
+(my-meow-select-motion my-meow-select-forward-symbol forward-symbol)
+(my-meow-select-action my-meow-select-kill meow-kill)
+(my-meow-select-action my-meow-select-save meow-save)
+
+(defun my-meow-select-line ()
+  "Select the current line, or extend the selection by one line."
+  (interactive)
+  (if (region-active-p)
+      (meow-line-expand (prefix-numeric-value current-prefix-arg))
+    (meow-line (prefix-numeric-value current-prefix-arg))))
+
+(defun my-meow-select-delete ()
+  "Delete the selection (or the char at point), then leave the select state.
+`meow-delete' is just C-d (one char), so it cannot be used here."
+  (interactive)
+  (when (meow--allow-modify-p)
+    (if (use-region-p)
+        (delete-region (region-beginning) (region-end))
+      (delete-char 1))
+    (deactivate-mark))
+  (when (eq meow--current-state 'select)
+    (meow--switch-state 'normal)))
+
+(meow-define-keys 'select
+  '("<escape>" . my-meow-select-exit)
+  '("v" . my-meow-select-exit)
+  '("h" . meow-left-expand)
+  '("j" . meow-next-expand)
+  '("k" . meow-prev-expand)
+  '("l" . meow-right-expand)
+  '("w" . my-meow-select-forward-symbol)
+  '("e" . my-meow-select-forward-word)
+  '("b" . my-meow-select-backward-word)
+  '("x" . my-meow-select-line)
+  '("f" . meow-find-expand)
+  '("t" . meow-till-expand)
+  '("d" . my-meow-select-delete)
+  '("s" . my-meow-select-kill)
+  '("y" . my-meow-select-save))
+#+end_src
+
+** meow: 有効化
+ESC で NORMAL、NORMAL の i/a/o などで INSERT に戻る。
+Meow は有効化時に =delete-active-region= を nil にしてしまい、
+「mark → Backspace で選択範囲を削除」が効かなくなる
+(DEL が1文字しか消さない)。有効化の後で t に戻す。
+#+begin_src emacs-lisp
+(meow-global-mode 1)
+(setq delete-active-region t)
 #+end_src
 ** undo
 *** vundo
@@ -829,6 +958,16 @@ ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操�
      "C-j" corfu-next
      "C-k" corfu-previous))
 
+  ;; corfu-preselect が prompt のときの RET は、既定だと候補が未選択なら
+  ;; ポップアップを閉じるだけで改行しない (corfu-insert の仕様)。
+  ;; 候補を選んでいるときだけ確定し、それ以外は普通の RET として通す。
+  (:when-loaded
+    (defvar corfu--index)
+    (keymap-set corfu-map "RET"
+                `(menu-item "" nil
+                  :filter ,(lambda (&optional _)
+                             (and (>= corfu--index 0) #'corfu-insert)))))
+
   (global-corfu-mode)
   (corfu-popupinfo-mode) ;; 補完に説明表示を追加する。
   )
@@ -877,7 +1016,33 @@ exit-function が corfu 挿入前の座標を使っている問題等を advice 
   ;; 補完はするが、編集操作を勝手に巻き戻さない。
   (:opt sp-autodelete-pair nil)
   (smartparens-global-mode)
-  (show-smartparens-global-mode))
+  (show-smartparens-global-mode)
+  ;; (|) で RET を押すと次の形にする。モードのインデント関数には任せない。
+  ;;   (
+  ;;     |        ← 開き括弧の行 + 1段 (my-indent-step)
+  ;;   )          ← 開き括弧の行と同じ位置
+  ;; Lisp 系モードだと中身も閉じ括弧も1スペースになってしまうため。
+  ;; 括弧を打った直後の RET にだけ反応する (smartparens の仕様)。
+  (:when-loaded
+    (defun my-sp-open-pair-on-ret (_id _action _context)
+      "Run right after RET inside a freshly inserted pair like (|).
+Put the closing delimiter on its own line, aligned with the line of the
+opening delimiter, and indent the cursor line by one `my-indent-step'.
+Do nothing unless RET really created a new line right after the opener
+\(a completion popup may have swallowed the RET)."
+      (when (and (looking-at-p "[])}]")
+                 (save-excursion (skip-chars-backward " \t") (bolp))
+                 (save-excursion
+                   (and (zerop (forward-line -1))
+                        (progn (end-of-line)
+                               (memq (char-before) '(?\( ?\[ ?\{))))))
+        (let ((base (save-excursion (forward-line -1) (current-indentation))))
+          (indent-line-to (+ base (my-indent-step)))
+          (save-excursion
+            (insert "\n")
+            (indent-line-to base)))))
+    (dolist (open '("(" "[" "{"))
+      (sp-pair open nil :post-handlers '((my-sp-open-pair-on-ret "RET"))))))
 #+end_src
 *** puni
 #+begin_src emacs-lisp
