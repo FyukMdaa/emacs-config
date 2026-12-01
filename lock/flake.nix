@@ -37,6 +37,12 @@
       repo = "compat";
       type = "github";
     };
+    cond-let = {
+      flake = false;
+      owner = "tarsius";
+      repo = "cond-let";
+      type = "github";
+    };
     consult = {
       flake = false;
       owner = "minad";
@@ -102,6 +108,12 @@
       repo = "dockerfile-mode";
       type = "github";
     };
+    emacsql = {
+      flake = false;
+      owner = "magit";
+      repo = "emacsql";
+      type = "github";
+    };
     embark = {
       flake = false;
       owner = "oantolin";
@@ -132,6 +144,12 @@
       repo = "flycheck";
       type = "github";
     };
+    highlight-indent-guides = {
+      flake = false;
+      owner = "bumblepup";
+      repo = "highlight-indent-guides";
+      type = "github";
+    };
     ht = {
       flake = false;
       owner = "Wilfred";
@@ -144,10 +162,22 @@
       repo = "hydra";
       type = "github";
     };
+    imenu-list = {
+      flake = false;
+      owner = "bmag";
+      repo = "imenu-list";
+      type = "github";
+    };
     inheritenv = {
       flake = false;
       owner = "purcell";
       repo = "inheritenv";
+      type = "github";
+    };
+    llama = {
+      flake = false;
+      owner = "tarsius";
+      repo = "llama";
       type = "github";
     };
     lsp-proxy = {
@@ -160,6 +190,12 @@
       flake = false;
       owner = "abo-abo";
       repo = "hydra";
+      type = "github";
+    };
+    magit-section = {
+      flake = false;
+      owner = "magit";
+      repo = "magit";
       type = "github";
     };
     marginalia = {
@@ -198,6 +234,12 @@
       repo = "moody";
       type = "github";
     };
+    mwim = {
+      flake = false;
+      owner = "alezost";
+      repo = "mwim.el";
+      type = "github";
+    };
     nano-modeline = {
       flake = false;
       owner = "rougier";
@@ -228,6 +270,18 @@
       repo = "orderless";
       type = "github";
     };
+    org-roam = {
+      flake = false;
+      owner = "org-roam";
+      repo = "org-roam";
+      type = "github";
+    };
+    org-roam-ui = {
+      flake = false;
+      owner = "org-roam";
+      repo = "org-roam-ui";
+      type = "github";
+    };
     pfuture = {
       flake = false;
       owner = "Alexander-Miller";
@@ -249,12 +303,6 @@
       flake = false;
       owner = "radian-software";
       repo = "prescient.el";
-      type = "github";
-    };
-    projectile = {
-      flake = false;
-      owner = "bbatsov";
-      repo = "projectile";
       type = "github";
     };
     puni = {
@@ -291,6 +339,12 @@
       flake = false;
       type = "git";
       url = "https://codeberg.org/pkal/setup.el";
+    };
+    simple-httpd = {
+      flake = false;
+      owner = "skeeto";
+      repo = "emacs-web-server";
+      type = "github";
     };
     smartparens = {
       flake = false;
@@ -360,6 +414,12 @@
       flake = false;
       owner = "casouri";
       repo = "vundo";
+      type = "github";
+    };
+    websocket = {
+      flake = false;
+      owner = "ahyatt";
+      repo = "emacs-websocket";
       type = "github";
     };
     wgrep = {

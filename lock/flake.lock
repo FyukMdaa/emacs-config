@@ -96,6 +96,22 @@
         "type": "github"
       }
     },
+    "cond-let": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790869021,
+        "narHash": "sha256-inLkQtu8Fue6zBLbwwi89En2me07Znm2x4rYuCIaqLA=",
+        "owner": "tarsius",
+        "repo": "cond-let",
+        "rev": "09292a77001434f59ab55c775dec2b98cb18d028",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tarsius",
+        "repo": "cond-let",
+        "type": "github"
+      }
+    },
     "consult": {
       "flake": false,
       "locked": {
@@ -272,6 +288,22 @@
         "type": "github"
       }
     },
+    "emacsql": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790869457,
+        "narHash": "sha256-biWPb2aA1PFpSwyZfVBAV3t7Qgul3SuDDoeHFTBRZRo=",
+        "owner": "magit",
+        "repo": "emacsql",
+        "rev": "7a4c607912c8fdd1fca4def4915d68f43b12d4da",
+        "type": "github"
+      },
+      "original": {
+        "owner": "magit",
+        "repo": "emacsql",
+        "type": "github"
+      }
+    },
     "embark": {
       "flake": false,
       "locked": {
@@ -352,6 +384,22 @@
         "type": "github"
       }
     },
+    "highlight-indent-guides": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1781877783,
+        "narHash": "sha256-18qjxVtLSs30C8ptQly6OQgAvvDffgMPWE9re6OkvvM=",
+        "owner": "bumblepup",
+        "repo": "highlight-indent-guides",
+        "rev": "08a0859d4af2d0ce95be2a1e9aa5d1fd5ac42792",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bumblepup",
+        "repo": "highlight-indent-guides",
+        "type": "github"
+      }
+    },
     "ht": {
       "flake": false,
       "locked": {
@@ -384,6 +432,22 @@
         "type": "github"
       }
     },
+    "imenu-list": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1618920003,
+        "narHash": "sha256-ihcxfozMthCqONQ+GBNLhVXnua0uHHIDB8IePw80+Cw=",
+        "owner": "bmag",
+        "repo": "imenu-list",
+        "rev": "76f2335ee6f2f066d87fe4e4729219d70c9bc70d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bmag",
+        "repo": "imenu-list",
+        "type": "github"
+      }
+    },
     "inheritenv": {
       "flake": false,
       "locked": {
@@ -397,6 +461,22 @@
       "original": {
         "owner": "purcell",
         "repo": "inheritenv",
+        "type": "github"
+      }
+    },
+    "llama": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790869090,
+        "narHash": "sha256-QZRnjpPqyN80JOjwu3g3isj1jgQy8GJmrvNCQMwiPIY=",
+        "owner": "tarsius",
+        "repo": "llama",
+        "rev": "6850d0c91b629da14fdff2300c222289d1a0029a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tarsius",
+        "repo": "llama",
         "type": "github"
       }
     },
@@ -429,6 +509,22 @@
       "original": {
         "owner": "abo-abo",
         "repo": "hydra",
+        "type": "github"
+      }
+    },
+    "magit-section": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791631017,
+        "narHash": "sha256-4wV81kO1CQxJHnWR/5Vm2R2RktmXNrtouCpTxKZYsy4=",
+        "owner": "magit",
+        "repo": "magit",
+        "rev": "58a469820bc3dc388f0193e3024147fb55a6c98f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "magit",
+        "repo": "magit",
         "type": "github"
       }
     },
@@ -528,6 +624,22 @@
         "type": "github"
       }
     },
+    "mwim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1772284551,
+        "narHash": "sha256-L6k8709xR2PXrhn0FwkzibtlRkm5/a2KVpf6H3KHoSc=",
+        "owner": "alezost",
+        "repo": "mwim.el",
+        "rev": "b41885b3e14653d17eabb2db0bd336ac972d5315",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alezost",
+        "repo": "mwim.el",
+        "type": "github"
+      }
+    },
     "nano-modeline": {
       "flake": false,
       "locked": {
@@ -608,6 +720,38 @@
         "type": "github"
       }
     },
+    "org-roam": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1777134234,
+        "narHash": "sha256-X8Jlo3E/qjDgbgCATHHcM64bjU/P3oMlMBXF0YRG3f0=",
+        "owner": "org-roam",
+        "repo": "org-roam",
+        "rev": "903bd4ec56d29247990d005ed9052c201e18b812",
+        "type": "github"
+      },
+      "original": {
+        "owner": "org-roam",
+        "repo": "org-roam",
+        "type": "github"
+      }
+    },
+    "org-roam-ui": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767738267,
+        "narHash": "sha256-omEOMoUTX6BFIG1u5twemZSjJTWCFN2VEOp4W0nPSZI=",
+        "owner": "org-roam",
+        "repo": "org-roam-ui",
+        "rev": "2894dcbf56d2eca8d3cae2b1ae183f51724b5db6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "org-roam",
+        "repo": "org-roam-ui",
+        "type": "github"
+      }
+    },
     "pfuture": {
       "flake": false,
       "locked": {
@@ -669,22 +813,6 @@
       "original": {
         "owner": "radian-software",
         "repo": "prescient.el",
-        "type": "github"
-      }
-    },
-    "projectile": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1789569018,
-        "narHash": "sha256-SZcymmLaP1dqKKVHixboCijSUlu+h5R7D+hky4v6k3U=",
-        "owner": "bbatsov",
-        "repo": "projectile",
-        "rev": "f902073c1d10bb125875470c9dcbdcd7c9a1eefb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "bbatsov",
-        "repo": "projectile",
         "type": "github"
       }
     },
@@ -760,6 +888,7 @@
         "cfrs": "cfrs",
         "clojure-mode": "clojure-mode",
         "compat": "compat",
+        "cond-let": "cond-let",
         "consult": "consult",
         "consult-dir": "consult-dir",
         "consult-eglot": "consult-eglot",
@@ -771,38 +900,46 @@
         "diff-hl": "diff-hl",
         "dimmer": "dimmer",
         "dockerfile-mode": "dockerfile-mode",
+        "emacsql": "emacsql",
         "embark": "embark",
         "embark-consult": "embark-consult",
         "envrc": "envrc",
         "f": "f",
         "flycheck": "flycheck",
+        "highlight-indent-guides": "highlight-indent-guides",
         "ht": "ht",
         "hydra": "hydra",
+        "imenu-list": "imenu-list",
         "inheritenv": "inheritenv",
+        "llama": "llama",
         "lsp-proxy": "lsp-proxy",
         "lv": "lv",
+        "magit-section": "magit-section",
         "marginalia": "marginalia",
         "meow": "meow",
         "minions": "minions",
         "mlscroll": "mlscroll",
         "modus-themes": "modus-themes",
         "moody": "moody",
+        "mwim": "mwim",
         "nano-modeline": "nano-modeline",
         "nerd-icons": "nerd-icons",
         "nerd-icons-corfu": "nerd-icons-corfu",
         "nix-ts-mode": "nix-ts-mode",
         "orderless": "orderless",
+        "org-roam": "org-roam",
+        "org-roam-ui": "org-roam-ui",
         "pfuture": "pfuture",
         "popon": "popon",
         "posframe": "posframe",
         "prescient": "prescient",
-        "projectile": "projectile",
         "puni": "puni",
         "rainbow-delimiters": "rainbow-delimiters",
         "reformatter": "reformatter",
         "rg": "rg",
         "s": "s",
         "setup": "setup",
+        "simple-httpd": "simple-httpd",
         "smartparens": "smartparens",
         "spacious-padding": "spacious-padding",
         "tempel": "tempel",
@@ -815,6 +952,7 @@
         "vertico": "vertico",
         "visual-regexp": "visual-regexp",
         "vundo": "vundo",
+        "websocket": "websocket",
         "wgrep": "wgrep",
         "which-key": "which-key"
       }
@@ -849,6 +987,22 @@
       "original": {
         "type": "git",
         "url": "https://codeberg.org/pkal/setup.el"
+      }
+    },
+    "simple-httpd": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1788549943,
+        "narHash": "sha256-jEC42wJkk6YMnNuSc1R14fiXiutxeSGwit7iB+7tAOg=",
+        "owner": "skeeto",
+        "repo": "emacs-web-server",
+        "rev": "0c17124cefddf2d50defcec5f2bd25fa6d1db756",
+        "type": "github"
+      },
+      "original": {
+        "owner": "skeeto",
+        "repo": "emacs-web-server",
+        "type": "github"
       }
     },
     "smartparens": {
@@ -1040,6 +1194,22 @@
       "original": {
         "owner": "casouri",
         "repo": "vundo",
+        "type": "github"
+      }
+    },
+    "websocket": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1772330265,
+        "narHash": "sha256-m4+0bhOJLZ2qnQMC9gF5XkfK1sdjU982twH+9sSqJEA=",
+        "owner": "ahyatt",
+        "repo": "emacs-websocket",
+        "rev": "2195e1247ecb04c30321702aa5f5618a51c329c5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ahyatt",
+        "repo": "emacs-websocket",
         "type": "github"
       }
     },

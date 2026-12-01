@@ -180,8 +180,18 @@ python.el forces `tab-width' to 8 in Python buffers, so use
 (keymap-global-set "<tab>" #'my-indent-line-forward)
 (keymap-global-set "S-TAB" #'my-indent-line-backward)
 (keymap-global-set "<backtab>" #'my-indent-line-backward)
+(keymap-global-set "C->" #'my-indent-line-forward)
+(keymap-global-set "C-<" #'my-indent-line-backward)
 ;; python-mode などは electric-indent を止めているので、RET は明示的に束縛する。
 (keymap-global-set "RET" #'newline-and-indent)
+#+end_src
+
+*** インデントラインの表示
+#+begin_src emacs-lisp
+(setup (:package highlight-indent-guides)
+  (:option highlight-indent-guides-method 'bitmap
+           highlight-indent-guides-responsive 'top)
+  (:hook-into prog-mode))
 #+end_src
 
 ** 起動
@@ -548,13 +558,15 @@ python.el forces `tab-width' to 8 in Python buffers, so use
    ;; Buffer picker。Vertico + Orderless で曖昧検索する。
    "C-x b" consult-buffer
    ;; C-x f はファイルを開く入口として使う。
-   "C-x f" find-file
+   "C-x f" 
    "M-y" consult-yank-pop
    ;; Search namespace: C-s で検索し、M-s はその検索に対する操作。
    "M-s f" isearch-forward
    "M-s b" isearch-backward
+   "M-s g" consult-ripgrep
    "M-s r" vr/query-replace
    "M-s R" vr/replace
+   "M-s o" consult-outline
    ;; gotoを置き換える
    "M-g g" consult-goto-line
    "M-g M-g" consult-goto-line
@@ -645,35 +657,6 @@ Buffer の移動は Vertico/Consult に任せ、一覧から曖昧検索する�
         display-buffer-base-action '(display-buffer-reuse-window))
 #+end_src
 
-** Project / ghq
-Project は Treemacs のプロジェクト一覧ではなく Projectile の抽象として扱う。
-ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操作を担当する。
-#+begin_src emacs-lisp
-(setup (:package projectile)
-  (:nixpkgs ghq)
-  (:global-bind "C-c p" projectile-command-map)
-  (:opt projectile-completion-system 'default
-        projectile-project-search-path '("~/ghq"))
-  (:when-loaded
-    (defun my-projectile-refresh-ghq ()
-      "Register all repositories known to ghq as Projectile projects."
-      (interactive)
-      (if-let ((ghq (executable-find "ghq")))
-          (let ((projects
-                 (split-string
-                  (string-trim
-                   (with-temp-buffer
-                     (call-process ghq nil t nil "list" "-p")
-                     (buffer-string)))
-                  "\n" t)))
-            (dolist (project projects)
-              (projectile-add-known-project project))
-            (message "Projectile: registered %d ghq repositories"
-                     (length projects)))
-        (user-error "ghq executable not found")))
-    (define-key projectile-command-map (kbd "g") #'my-projectile-refresh-ghq)))
-#+end_src
-
 * サイドバー
 ** treemacs
 #+begin_src emacs-lisp
@@ -682,19 +665,17 @@ ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操�
   ;; C-<tab> :: 開く / フォーカスを移す / すでに treemacs なら直前の window に戻る
   (:global-bind "C-c t" treemacs
                 "C-<tab>" treemacs-select-window)
-  (:bind [mouse-1] treemacs-single-click-expand-action)
   ;; yazi風のbindにする
   (:bind "r" treemacs-rename-file
          "j" treemacs-next-line
          "k" treemacs-previous-line
          "a f" treemacs-create-file
          "a d" treemacs-create-dir)
-  (:option treemacs-text-scale -1)
-  ;; treemacs 内で C-<tab> を押したら、直前に使っていた window に戻る (既定値)。
-  (:option treemacs-select-when-already-in-treemacs 'move-back)
-  (:option
-   treemacs-last-error-persist-file (expand-file-name "~/emacs-twist/treemacs/persist-last-error.org")
-   treemacs-persist-file (expand-file-name "~/emacs-twist/treemacs/persist.org"))
+  (:option treemacs-text-scale -1
+           ;; treemacs 内で C-<tab> を押したら、直前に使っていた window に戻る (既定値)。
+           treemacs-select-when-already-in-treemacs 'move-back
+           treemacs-last-error-persist-file (expand-file-name "~/emacs-twist/treemacs/persist-last-error.org")
+           treemacs-persist-file (expand-file-name "~/emacs-twist/treemacs/persist.org"))
 
   (:when-loaded
     ;; modeline に mlscroll を載せる。
@@ -708,7 +689,7 @@ ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操�
                     (:eval (mlscroll-mode-line)
                            " ")))
       (force-mode-line-update))
-    
+
     (add-hook 'treemacs-mode-hook #'my-treemacs-setup-mode-line)
     ;; 右フリンジの継続と切り詰めの矢印表示を無効にする。
     (defun my-treemacs-hide-fringe-indicators ()
@@ -718,14 +699,26 @@ ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操�
                     (setf (cdr (assq 'truncation alist)) '(nil nil)
                           (cdr (assq 'continuation alist)) '(nil nil))
                     alist)))
-    
-    (add-hook 'treemacs-mode-hook #'my-treemacs-hide-fringe-indicators)))
 
+    (add-hook 'treemacs-mode-hook #'my-treemacs-hide-fringe-indicators)
+    ;; treemacsではmeowを無効化する
+    (add-hook 'treemacs-mode-hook (lambda () (meow-mode -1)))))
 (setup (:package treemacs-nerd-icons)
   (:load-after treemacs nerd-icons)
   (:require treemacs-nerd-icons)
   (treemacs-load-theme "nerd-icons"))
 #+end_src
+
+** imenu-list
+ファイルの関数・変数一覧を右サイドバーに表示。
+#+begin_src emacs-lisp
+(setup (:package imenu-list)
+  (:option imenu-list-position 'right
+           imenu-list-size 40
+           imenu-list-focus-after-activation nil)
+  (:global-bind "C-c i" imenu-list-smart-toggle))
+#+end_src
+
 * 編集アシスト
 ** meow
 #+begin_src emacs-lisp
@@ -802,6 +795,15 @@ ghq はリポジトリの保管場所、Projectile は Emacs 内の project 操�
                      (authinfo-mode . normal)
                      (dired-mode . motion)))
       (setf (alist-get (car entry) meow-mode-state-list) (cdr entry)))))
+#+end_src
+
+** 編集アシスト
+*** mwim (smart C-a/C-e)
+C-a / C-e を賢くする。行の最初 → インデント位置 → 行頭で循環。
+#+begin_src emacs-lisp
+(setup (:package mwim)
+  (:global-bind "C-a" mwim-beginning-of-code-or-line
+                "C-e" mwim-end-of-code-or-line))
 #+end_src
 
 ** meow: 選択モード (Helix 風)
@@ -900,7 +902,7 @@ NORMAL で =v= を押すと SELECT 状態に入り、移動キーが選択範囲
   '("y" . my-meow-select-save))
 #+end_src
 
-** meow: 有効化
+*** meow: 有効化
 ESC で NORMAL、NORMAL の i/a/o などで INSERT に戻る。
 Meow は有効化時に =delete-active-region= を nil にしてしまい、
 「mark → Backspace で選択範囲を削除」が効かなくなる
@@ -1263,12 +1265,29 @@ Do nothing unless RET really created a new line right after the opener
 #+end_src
 *** org-mode
 #+begin_src emacs-lisp
-(setup org
-  (:opt org-src-fontify-natively t
-    org-src-tab-acts-natively t     
-    org-edit-src-content-indentation 0
-    ))
+(setup org-mode)
 #+end_src
+
+*** org-roam
+双方向リンク・タグで zettelkasten を構築。
+#+begin_src emacs-lisp
+(setup (:package org-roam)
+  (:option org-roam-directory (concat (getenv "HOME") "/org-roam")
+           org-roam-db-location (concat (getenv "HOME") "/org-roam/org-roam.db")
+           org-roam-completion-everywhere t)
+  (:global-bind "C-c o n" org-roam-node-find
+                "C-c o i" org-roam-node-insert
+                "C-c o l" org-roam-buffer-toggle)
+  (org-roam-db-autosync-mode +1))
+#+end_src
+
+*** org-roam-ui (Web UI)
+#+begin_src emacs-lisp
+(setup (:package org-roam-ui)
+    (:global-bind "C-c o u" org-roam-ui-open))
+#+end_src
+
+
 ** 補完拡張
 *** cape
 #+begin_src emacs-lisp
@@ -1288,9 +1307,14 @@ Do nothing unless RET really created a new line right after the opener
     (add-to-list 'completion-at-point-functions #'cape-keyword)))
 #+end_src
 ** スニペット
-*** tempel
+*** tempel (スニペット補完)
+LSP / cape / tempel で階層的な補完を実現。
 #+begin_src emacs-lisp
-(setup (:package tempel))
+(setup (:package tempel)
+  (:with-map tempel-map
+    (:bind "M-n" tempel-next
+           "M-p" tempel-previous))
+  (:option tempel-path (concat (getenv "HOME") "/.config/emacs/templates/*")))
 #+end_src
 ** 括弧
 *** rainbow-delimiters
