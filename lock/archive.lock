@@ -11,5 +11,20 @@
     },
     "packageRequires": {},
     "version": "1.0.7.0.20260905.0"
+  },
+  "which-key": {
+    "archive": {
+      "narHash": "sha256-Pb76rKRenwSz0zdG+VCBsta+47H7JIT6LQoNRNItClA=",
+      "type": "tarball",
+      "url": "https://elpa.gnu.org/devel/which-key-3.6.2.0.20261109.0.tar"
+    },
+    "inventory": {
+      "type": "archive",
+      "url": "https://elpa.gnu.org/devel/"
+    },
+    "packageRequires": {
+      "emacs": "25.1"
+    },
+    "version": "3.6.2.0.20261109.0"
   }
 }

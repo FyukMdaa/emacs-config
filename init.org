@@ -558,7 +558,7 @@ python.el forces `tab-width' to 8 in Python buffers, so use
    ;; Buffer picker。Vertico + Orderless で曖昧検索する。
    "C-x b" consult-buffer
    ;; C-x f はファイルを開く入口として使う。
-   "C-x f" 
+   "C-x f" find-file
    "M-y" consult-yank-pop
    ;; Search namespace: C-s で検索し、M-s はその検索に対する操作。
    "M-s f" isearch-forward

@@ -428,12 +428,6 @@
       repo = "Emacs-wgrep";
       type = "github";
     };
-    which-key = {
-      flake = false;
-      owner = "justbur";
-      repo = "emacs-which-key";
-      type = "github";
-    };
   };
   outputs = _: { };
 }

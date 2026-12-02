@@ -953,8 +953,7 @@
         "visual-regexp": "visual-regexp",
         "vundo": "vundo",
         "websocket": "websocket",
-        "wgrep": "wgrep",
-        "which-key": "which-key"
+        "wgrep": "wgrep"
       }
     },
     "s": {
@@ -1226,22 +1225,6 @@
       "original": {
         "owner": "mhayashi1120",
         "repo": "Emacs-wgrep",
-        "type": "github"
-      }
-    },
-    "which-key": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1719328933,
-        "narHash": "sha256-fE445u1OSi8M4eucShxZL89BaXqsVZhlWqS+lSGjrSI=",
-        "owner": "justbur",
-        "repo": "emacs-which-key",
-        "rev": "38d4308d1143b61e4004b6e7a940686784e51500",
-        "type": "github"
-      },
-      "original": {
-        "owner": "justbur",
-        "repo": "emacs-which-key",
         "type": "github"
       }
     }
